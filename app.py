@@ -219,7 +219,6 @@ tbody tr:last-child td { border-bottom:none; }
       <div class="pill pill-1"></div><div class="pill pill-2"></div><div class="pill pill-3"></div>
       <div class="alert-badge"><span class="alert-dot"></span>Alerte Système</div>
       <h2>Gestion Précise<br>des Stocks</h2>
-      <p>Assurez la sécurité hospitalière grâce au suivi automatisé, aux alertes d'expiration et à la visibilité de la chaîne d'approvisionnement.</p>
     </div>
     <div class="card-right">
       <h3>Bon Retour</h3>
@@ -229,9 +228,9 @@ tbody tr:last-child td { border-bottom:none; }
         <div class="field">
           <label>
             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Nom d'utilisateur ou Email
+            Nom d'utilisateur
           </label>
-          <input name="username" type="text" placeholder="ex. pharmacien@hopital.com" autocomplete="username" required>
+          <input name="username" type="text" placeholder="Nom d'utilisateur" autocomplete="username" required>
         </div>
         <div class="field">
           <label>
@@ -613,7 +612,7 @@ def login_page():
 
 @app.route("/login", methods=["POST"])
 def login():
-    if request.form["username"] == "admin" and request.form["password"] == "1234":
+    if request.form["username"] == "abd eldjalil" and request.form["password"] == "djalil@pharmastock$404":
         session["logged_in"] = True
         return redirect("/home")
     return render_template_string(HTML, page="login", error="Identifiants incorrects. Veuillez réessayer.")
