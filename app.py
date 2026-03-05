@@ -219,6 +219,7 @@ tbody tr:last-child td { border-bottom:none; }
       <div class="pill pill-1"></div><div class="pill pill-2"></div><div class="pill pill-3"></div>
       <div class="alert-badge"><span class="alert-dot"></span>Alerte Système</div>
       <h2>Gestion Précise<br>des Stocks</h2>
+      <p>Assurez la sécurité hospitalière grâce au suivi automatisé, aux alertes d'expiration et à la visibilité de la chaîne d'approvisionnement.</p>
     </div>
     <div class="card-right">
       <h3>Bon Retour</h3>
@@ -228,9 +229,9 @@ tbody tr:last-child td { border-bottom:none; }
         <div class="field">
           <label>
             <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Nom d'utilisateur
+            Nom d'utilisateur ou Email
           </label>
-          <input name="username" type="text" placeholder="Nom d'utilisateur" autocomplete="username" required>
+          <input name="username" type="text" placeholder="ex. pharmacien@hopital.com" autocomplete="username" required>
         </div>
         <div class="field">
           <label>
@@ -437,10 +438,12 @@ document.getElementById('alertsModal').addEventListener('click',function(e){
       <span class="nav-title">PharmaTrack — Stock</span>
     </div>
     <div class="nav-right">
-      <div class="search-box">
-        <svg width="15" height="15" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="searchInput" placeholder="Rechercher un médicament...">
-      </div>
+      <form method="get" action="/stock" style="display:flex;align-items:center;gap:0;">
+        <div class="search-box">
+          <svg width="15" height="15" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="searchInput" name="q" placeholder="Rechercher un médicament..." value="{{ search }}">
+        </div>
+      </form>
       <div style="position:relative;">
         <div class="notif-btn" onclick="toggleNotif()">
           🔔
@@ -568,12 +571,10 @@ function saveEdit(btn,id){
   }).then(()=>location.reload());
 }
 $("#searchInput").on("keyup",function(){
-  let v=$(this).val().toLowerCase(),visible=0;
-  $("#stockTable tbody tr").each(function(){
-    let show=$(this).text().toLowerCase().includes(v);
-    $(this).toggle(show); if(show)visible++;
-  });
-  $("#tableCount").text(visible+" entrée"+(visible>1?"s":""));
+  clearTimeout(window._st);
+  window._st=setTimeout(()=>{
+    window.location='/stock?q='+encodeURIComponent($(this).val());
+  },400);
 });
 function toggleNotif(){
   let b=document.getElementById("notifBox");
@@ -612,7 +613,7 @@ def login_page():
 
 @app.route("/login", methods=["POST"])
 def login():
-    if request.form["username"] == "abd eldjalil" and request.form["password"] == "djalil@pharmastock$404":
+    if request.form["username"] == "admin" and request.form["password"] == "1234":
         session["logged_in"] = True
         return redirect("/home")
     return render_template_string(HTML, page="login", error="Identifiants incorrects. Veuillez réessayer.")
@@ -660,8 +661,17 @@ def alerts():
 @app.route("/stock")
 def stock():
     if not session.get("logged_in"): return redirect("/")
-    meds = Medicine.query.order_by(Medicine.id.desc()).limit(100).all()
-    return render_template_string(HTML, page="stock", data=meds)
+    search = request.args.get("q", "").strip()
+    if search:
+        meds = Medicine.query.filter(
+            (Medicine.dci.ilike(f"%{search}%")) |
+            (Medicine.commercial.ilike(f"%{search}%")) |
+            (Medicine.lot.ilike(f"%{search}%")) |
+            (Medicine.service.ilike(f"%{search}%"))
+        ).order_by(Medicine.id.desc()).all()
+    else:
+        meds = Medicine.query.order_by(Medicine.id.desc()).limit(100).all()
+    return render_template_string(HTML, page="stock", data=meds, search=search)
 
 @app.route("/add", methods=["POST"])
 def add():
